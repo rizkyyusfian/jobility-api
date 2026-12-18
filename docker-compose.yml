@@ -1,0 +1,31 @@
+version: '3.9'
+services:
+  mysql:
+    container_name: jobility-db
+    image: mysql:latest
+    environment:
+      MYSQL_DATABASE: jobility
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}
+      MYSQL_TCP_PORT: 3307
+    ports:
+      - "127.0.0.1:3307:3307"
+    volumes:
+      - jobility-data:/var/lib/mysql
+  app:
+    env_file: .env.docker
+    volumes:
+      - ./.env.docker:/app/.env.docker:ro
+    container_name: jobility-server
+    command:  >
+      sh -c "npm run docker:migrate &&
+             npm run generate &&
+             npm run docker:start"
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    depends_on:
+      - mysql
+volumes:
+  jobility-data:
